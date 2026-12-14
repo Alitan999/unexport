@@ -1,0 +1,42 @@
+name: New extractor
+description: Add support for an app that isn't supported yet
+title: "extractor: <app>"
+labels: ["extractor", "good first issue", "help wanted"]
+body:
+  - type: input
+    id: app
+    attributes:
+      label: App
+      placeholder: e.g. Signal, Reddit, Spotify
+    validations:
+      required: true
+  - type: input
+    id: filename
+    attributes:
+      label: Extractor name
+      description: lowercase, no spaces (becomes the folder name and `--extractor` value)
+      placeholder: e.g. signal, google-maps, apple-health
+    validations:
+      required: true
+  - type: textarea
+    id: export
+    attributes:
+      label: How to get the export
+      description: Where to click, what file(s) the export contains.
+      placeholder: Settings → Export data → zip → `data/foo.json`
+    validations:
+      required: true
+  - type: input
+    id: data_file
+    attributes:
+      label: File(s) we should read
+      placeholder: e.g. `data/foo.json`
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Before opening the PR
+      options:
+        - label: I commented on this issue to claim it
+        - label: The fixture in `tests/fixtures/<app>/` contains fake or scrubbed data only
+        - label: `pytest` passes locally
+        - label: I used stdlib only

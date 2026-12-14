@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Add an app — full guide
+    url: https://github.com/Wa6m/unexport/blob/main/docs/ADD_EXTRACTOR.md
+    about: Everything you need to write an extractor in one evening.

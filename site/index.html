@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unexport — your data, out of the app's basement</title>
+<meta name="description" content="Turn data exports from any app into clean, searchable Markdown + JSON. Local, dependency-free, one extractor per app.">
+<style>
+  :root {
+    --paper: #f3ede2;
+    --paper-deep: #e9e0d0;
+    --ink: #241f1a;
+    --ink-soft: #5b5246;
+    --rule: #cdbfa9;
+    --rust: #a8431f;
+    --rust-deep: #7f3015;
+    --moss: #4d5a3a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-size: 19px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  code, pre, .mono {
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+  }
+  a { color: var(--rust-deep); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { color: var(--rust); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 28px; }
+
+  header.top {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 26px 0 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .brand { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; color: var(--ink); }
+  .brand span { color: var(--rust); }
+  nav.top a { margin-left: 26px; font-size: 15px; color: var(--ink-soft); text-decoration: none; }
+  nav.top a:hover { color: var(--rust-deep); }
+
+  .hero { padding: 92px 0 72px; max-width: 800px; }
+  .kicker {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--rust); margin: 0 0 22px;
+  }
+  h1 {
+    font-size: clamp(44px, 7vw, 86px);
+    line-height: 0.98; letter-spacing: -0.032em;
+    margin: 0 0 30px; font-weight: 700;
+  }
+  h1 em { font-style: italic; color: var(--rust); }
+  .lede { font-size: 22px; color: var(--ink-soft); margin: 0 0 38px; max-width: 640px; }
+
+  .install {
+    background: var(--ink); color: #efe6d6;
+    padding: 18px 22px; font-size: 15px;
+    display: flex; justify-content: space-between; align-items: center; gap: 18px;
+    max-width: 760px;
+  }
+  .install pre { margin: 0; white-space: pre-wrap; overflow-x: auto; }
+  .install .dim { color: #a79a86; }
+  .install button {
+    background: none; border: 1px solid #5a4f42; color: #efe6d6;
+    font: inherit; font-family: "JetBrains Mono", Consolas, monospace; font-size: 12px;
+    padding: 6px 12px; cursor: pointer; white-space: nowrap;
+  }
+  .install button:hover { border-color: #efe6d6; }
+  .hero-links { margin-top: 26px; display: flex; gap: 28px; font-size: 16px; }
+
+  section { padding: 64px 0; border-top: 1px solid var(--rule); }
+  .section-head { display: grid; grid-template-columns: 200px 1fr; gap: 40px; }
+  .section-num {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 13px; color: var(--rust); letter-spacing: 0.08em; padding-top: 6px;
+  }
+  h2 { font-size: 34px; line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 18px; }
+  .section-body { min-width: 0; }
+  .section-body > p:first-of-type { margin-top: 0; }
+  .section-body p { max-width: 660px; color: var(--ink-soft); }
+
+  table.apps { width: 100%; border-collapse: collapse; margin-top: 26px; font-size: 17px; }
+  table.apps th {
+    text-align: left; font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft);
+    font-weight: 400; padding: 0 14px 10px 0; border-bottom: 1px solid var(--ink);
+  }
+  table.apps td { padding: 15px 14px 15px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  table.apps td:first-child { font-weight: 700; white-space: nowrap; }
+  table.apps td:last-child { color: var(--ink-soft); font-size: 15px; font-family: "JetBrains Mono", Consolas, monospace; }
+  .tag-done {
+    display: inline-block; font-family: "JetBrains Mono", Consolas, monospace; font-size: 11px;
+    letter-spacing: 0.06em; color: var(--moss); border: 1px solid var(--moss); padding: 1px 6px; margin-left: 8px;
+    vertical-align: 2px;
+  }
+
+  .wanted { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 24px; list-style: none; padding: 0; }
+  .wanted li { font-size: 16px; }
+  .wanted a {
+    display: inline-block; text-decoration: none; color: var(--ink);
+    border-bottom: 1px dashed var(--rust); padding: 3px 2px;
+  }
+  .wanted a:hover { color: var(--rust); border-bottom-style: solid; }
+  .wanted a::after { content: " +"; color: var(--rust); font-family: "JetBrains Mono", Consolas, monospace; font-size: 13px; }
+
+  pre.tree {
+    background: var(--paper-deep); padding: 22px 24px; font-size: 14px; line-height: 1.6;
+    overflow-x: auto; margin: 26px 0 0; border-left: 3px solid var(--rust);
+  }
+  .tree .c { color: var(--ink-soft); }
+
+  ol.steps { list-style: none; padding: 0; margin: 28px 0 0; counter-reset: step; }
+  ol.steps li {
+    counter-increment: step;
+    display: grid; grid-template-columns: 56px 1fr; gap: 18px;
+    padding: 18px 0; border-bottom: 1px solid var(--rule);
+  }
+  ol.steps li:last-child { border-bottom: 0; }
+  ol.steps li::before {
+    content: counter(step, decimal-leading-zero);
+    font-family: "JetBrains Mono", Consolas, monospace; font-size: 13px; color: var(--rust); padding-top: 5px;
+  }
+  ol.steps h3 { margin: 0 0 4px; font-size: 19px; }
+  ol.steps p { margin: 0; font-size: 17px; }
+  ol.steps code { font-size: 14px; background: var(--paper-deep); padding: 1px 5px; }
+
+  .principles { margin-top: 30px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 44px; }
+  .principles div { padding: 18px 0; border-top: 1px solid var(--rule); }
+  .principles h3 { margin: 0 0 6px; font-size: 18px; }
+  .principles p { margin: 0; font-size: 16px; }
+
+  .cta-band { background: var(--ink); color: #efe6d6; padding: 70px 0; margin-top: 20px; }
+  .cta-band .wrap { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; flex-wrap: wrap; }
+  .cta-band h2 { color: #f7f0e2; max-width: 560px; }
+  .cta-band p { color: #b9ab96; max-width: 460px; margin: 0; }
+  .cta-band a.btn {
+    display: inline-block; background: var(--rust); color: #fff7ec; text-decoration: none;
+    padding: 15px 26px; font-size: 17px; font-weight: 700;
+  }
+  .cta-band a.btn:hover { background: #c15126; }
+
+  footer { padding: 30px 0 44px; font-size: 14px; color: var(--ink-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 800px) {
+    .section-head { grid-template-columns: 1fr; gap: 8px; }
+    .principles { grid-template-columns: 1fr; }
+    .hero { padding: 60px 0 48px; }
+    nav.top { display: none; }
+    table.apps td:last-child { display: none; }
+    table.apps th:last-child { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">un<span>export</span></a>
+    <nav class="top">
+      <a href="#apps">Supported</a>
+      <a href="#wanted">Wanted</a>
+      <a href="#how">How it works</a>
+      <a href="#contribute">Contribute</a>
+      <a href="https://github.com/Wa6m/unexport">GitHub ↗</a>
+    </nav>
+  </header>
+</div>
+
+<div class="wrap">
+  <section class="hero" style="border-top:0">
+    <p class="kicker">Data portability · local-first · MIT</p>
+    <h1>Your data, out of <em>the app's basement.</em></h1>
+    <p class="lede">Every app lets you "download your data". Every app hands you an unreadable zip. <strong>unexport</strong> turns those exports into clean, searchable Markdown and JSON — one small extractor per app.</p>
+    <div class="install">
+      <pre><span class="dim">$</span> pipx install unexport
+<span class="dim">$</span> unexport convert ~/Downloads/whatsapp-chat.zip -o my-data</pre>
+      <button type="button" id="copy-btn">copy</button>
+    </div>
+    <div class="hero-links">
+      <a href="https://github.com/Wa6m/unexport">Source on GitHub ↗</a>
+      <a href="https://github.com/Wa6m/unexport/blob/main/docs/ADD_EXTRACTOR.md">Add an app in an evening ↗</a>
+    </div>
+  </section>
+</div>
+
+<div class="wrap">
+  <section id="apps">
+    <div class="section-head">
+      <div class="section-num">01 — SUPPORTED</div>
+      <div class="section-body">
+        <h2>Six apps in, plain text out.</h2>
+        <p>What you hand in and what you get back. Everything runs on your machine; nothing is uploaded.</p>
+        <table class="apps">
+          <thead><tr><th>App</th><th>You get</th><th>Export file</th></tr></thead>
+          <tbody>
+            <tr><td>WhatsApp</td><td>one note per chat, messages as quotes, participants listed</td><td>chat.txt</td></tr>
+            <tr><td>ChatGPT</td><td>one note per conversation, user / assistant turns</td><td>conversations.json</td></tr>
+            <tr><td>Telegram</td><td>one note per chat or channel</td><td>result.json</td></tr>
+            <tr><td>Google Keep</td><td>one note per memo, checklists as <code>- [ ]</code></td><td>Keep/*.json</td></tr>
+            <tr><td>Instagram</td><td>one note per DM thread, photos and links noted</td><td>message_1.json</td></tr>
+            <tr><td>X / Twitter</td><td>one note per post, with metrics</td><td>tweets.js</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap">
+  <section id="wanted">
+    <div class="section-head">
+      <div class="section-num">02 — WANTED</div>
+      <div class="section-body">
+        <h2>Missing yours? That's a contribution.</h2>
+        <p>Each of these is an open issue with a spec, waiting for someone who uses the app. A contribution is one file of 50–100 lines, a fake sample export, and a test. Click yours:</p>
+        <ul class="wanted">
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Signal</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Snapchat</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Messenger</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Viber</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Line</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">WeChat</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">TikTok</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Reddit</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">YouTube</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Spotify</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Apple Health</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Strava</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Garmin</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Fitbit</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Kindle</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Goodreads</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Pocket</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Todoist</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Trello</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Joplin</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Evernote</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">TickTick</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Google Maps Timeline</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Uber</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Steam</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Discord</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Slack</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Teams</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Bluesky</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Pinterest</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Twitch</a></li>
+          <li><a href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3Aextractor">Mastodon</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap">
+  <section id="how">
+    <div class="section-head">
+      <div class="section-num">03 — HOW IT WORKS</div>
+      <div class="section-body">
+        <h2>Boring on purpose.</h2>
+        <p>No server, no account, no dependencies. Three commands do everything, and the output is files you own forever.</p>
+<pre class="tree"><span class="c"># what you get</span>
+my-data/
+├── README.md        <span class="c"># index of everything, grouped by app</span>
+├── manifest.jsonl   <span class="c"># one JSON record per item, for scripts</span>
+└── whatsapp/
+    └── alice.md     <span class="c"># frontmatter + messages as quotes</span></pre>
+        <div class="principles">
+          <div><h3>One extractor per app</h3><p>A ~60-line file with <code>detect()</code> and <code>extract()</code>. Nothing else to learn.</p></div>
+          <div><h3>Zip, folder or file</h3><p>Hand it the original archive. Archives are unpacked to a temp dir automatically.</p></div>
+          <div><h3>Uniform output</h3><p>Markdown with JSON frontmatter, a <code>manifest.jsonl</code>, and an index README.</p></div>
+          <div><h3>Scrub before sharing</h3><p><code>unexport anonymize</code> replaces emails, phones, IPs and tokens so fixtures are safe.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap">
+  <section id="contribute">
+    <div class="section-head">
+      <div class="section-num">04 — CONTRIBUTE</div>
+      <div class="section-body">
+        <h2>An evening, one file, forever credited.</h2>
+        <p>You don't need to understand the codebase. You need the export of an app you use.</p>
+        <ol class="steps">
+          <li><div><h3>Pick your app</h3><p>Click one from the list above and comment "I'll take it" on the issue so nobody duplicates the work.</p></div></li>
+          <li><div><h3>Scaffold it</h3><p><code>unexport new-extractor signal</code> creates the extractor, its test, and the fixture folder.</p></div></li>
+          <li><div><h3>Drop a fake sample</h3><p>Small, real structure, zero real data. <code>unexport anonymize</code> helps.</p></div></li>
+          <li><div><h3>Fill in two functions</h3><p><code>detect()</code> says "this is my export". <code>extract()</code> yields <code>Item</code>s. That's the whole job.</p></div></li>
+          <li><div><h3>Open the PR</h3><p>CI runs in under a minute. Reviewed within a day; merged and credited in the README.</p></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="cta-band">
+  <div class="wrap">
+    <div>
+      <h2>Got an export folder sitting on your disk? Let's turn it into something you can keep.</h2>
+      <p>MIT licensed. One extractor per app. Built by people who just wanted their own data back.</p>
+    </div>
+    <a class="btn" href="https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3A%3Agood+first+issue">Pick an issue →</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <footer>
+    <span>unexport — your data, out of the app's basement.</span>
+    <span><a href="https://github.com/Wa6m/unexport">GitHub</a> · <a href="https://github.com/Wa6m/unexport/blob/main/LICENSE">MIT</a></span>
+  </footer>
+</div>
+
+<script>
+  document.getElementById("copy-btn").addEventListener("click", function () {
+    var text = "pipx install unexport\nunexport convert ~/Downloads/whatsapp-chat.zip -o my-data";
+    navigator.clipboard.writeText(text).then(function () {
+      var b = document.getElementById("copy-btn");
+      b.textContent = "copied";
+      setTimeout(function () { b.textContent = "copy"; }, 1500);
+    });
+  });
+</script>
+</body>
+</html>

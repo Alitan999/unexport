@@ -1,0 +1,15 @@
+[
+  {
+    "id": "conv-1",
+    "title": "Trip to Lisbon",
+    "create_time": 1700000000.0,
+    "default_model_slug": "gpt-4o",
+    "current_node": "n3",
+    "mapping": {
+      "n0": {"id": "n0", "parent": null, "message": null},
+      "n1": {"id": "n1", "parent": "n0", "message": {"author": {"role": "user"}, "create_time": 1700000001.0, "content": {"content_type": "text", "parts": ["Plan a 3 day trip to Lisbon"]}}},
+      "n2": {"id": "n2", "parent": "n1", "message": {"author": {"role": "assistant"}, "create_time": 1700000005.0, "content": {"content_type": "text", "parts": ["Day 1: Alfama. Day 2: Belem. Day 3: Sintra."]}}},
+      "n3": {"id": "n3", "parent": "n2", "message": {"author": {"role": "user"}, "create_time": 1700000020.0, "content": {"content_type": "text", "parts": ["Add food spots"]}}}
+    }
+  }
+]

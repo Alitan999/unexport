@@ -1,0 +1,13 @@
+{
+  "title": "Groceries",
+  "textContent": "Buy milk",
+  "listContent": [
+    {"text": "bread", "isChecked": false},
+    {"text": "eggs", "isChecked": true}
+  ],
+  "labels": [{"name": "home"}],
+  "isArchived": false,
+  "isPinned": true,
+  "color": "DEFAULT",
+  "createdTimestampMicroseconds": 1700000000000000
+}

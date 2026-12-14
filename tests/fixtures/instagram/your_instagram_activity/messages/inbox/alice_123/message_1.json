@@ -1,0 +1,9 @@
+{
+  "participants": [{"name": "Alice"}, {"name": "You"}],
+  "title": "Alice",
+  "messages": [
+    {"sender_name": "Alice", "timestamp_ms": 1700000000000, "content": "Salut !"},
+    {"sender_name": "You", "timestamp_ms": 1700000060000, "photos": [{"uri": "x"}]},
+    {"sender_name": "Alice", "timestamp_ms": 1700000120000, "content": "Regarde \u00c3\u00a7a"}
+  ]
+}

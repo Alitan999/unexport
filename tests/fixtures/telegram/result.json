@@ -1,0 +1,16 @@
+{
+  "chats": {
+    "list": [
+      {
+        "id": 42,
+        "name": "Dev Group",
+        "type": "private_group",
+        "messages": [
+          {"id": 1, "type": "message", "date_unixtime": "1700000000", "from": "Bob", "text": "Ship it"},
+          {"id": 2, "type": "message", "date_unixtime": "1700000060", "from": "Carol", "text": ["Looks ", {"type": "bold", "text": "good"}]},
+          {"id": 3, "type": "service", "date_unixtime": "1700000100", "actor": "Bob", "action": "group_created"}
+        ]
+      }
+    ]
+  }
+}
