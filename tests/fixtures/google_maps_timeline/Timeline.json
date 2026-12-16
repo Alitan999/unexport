@@ -1,0 +1,33 @@
+{
+  "semanticSegments": [
+    {
+      "startTime": "2026-01-02T08:00:00.000-06:00",
+      "endTime": "2026-01-02T09:30:00.000-06:00",
+      "visit": {
+        "topCandidate": {
+          "placeId": "fake-place-1",
+          "semanticType": "HOME",
+          "placeLocation": {"latLng": "19.000000°, -100.000000°"}
+        }
+      }
+    },
+    {
+      "startTime": "2026-01-02T09:30:00.000-06:00",
+      "endTime": "2026-01-02T10:00:00.000-06:00",
+      "activity": {
+        "topCandidate": {"type": "WALKING", "distanceMeters": 1200}
+      }
+    },
+    {
+      "startTime": "2026-01-03T12:00:00.000-06:00",
+      "endTime": "2026-01-03T13:00:00.000-06:00",
+      "visit": {
+        "topCandidate": {
+          "placeId": "fake-place-2",
+          "semanticType": "WORK",
+          "placeLocation": {"latLng": "19.100000°, -100.100000°"}
+        }
+      }
+    }
+  ]
+}
