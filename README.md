@@ -19,10 +19,11 @@ my-data/
     └── alice.md         # conversation, with frontmatter + quoted messages
 ```
 
-## Supported today (6)
+## Supported today (7)
 
 | App | What you get | Export to grab |
 | --- | --- | --- |
+| **Google Maps Timeline** | one `.md` per day with visits and activities | Takeout → Maps → `Timeline.json` or `location-history.json` |
 | **WhatsApp** | one `.md` per chat, messages as quotes, participants | Export chat → Without media (`.txt`) |
 | **ChatGPT** | one `.md` per conversation, user/assistant turns | Settings → Data controls → Export data → `conversations.json` |
 | **Telegram** | one `.md` per chat/channel | Desktop → Export Telegram data → JSON → `result.json` |
@@ -32,7 +33,7 @@ my-data/
 
 ## Wanted — pick one and ship it
 
-**Signal · Snapchat · Messenger · Viber · Line · WeChat · TikTok · Reddit · YouTube · Spotify · Apple Health · Strava · Garmin · Fitbit · Kindle · Goodreads · Pocket · Todoist · Trello · Joplin · Evernote · TickTick · Google Tasks · Google Maps Timeline · Uber · Steam · Discord · Slack · Teams · Bluesky · Pinterest · Twitch · Substack · Mastodon**
+**Signal · Snapchat · Messenger · Viber · Line · WeChat · TikTok · Reddit · YouTube · Spotify · Apple Health · Strava · Garmin · Fitbit · Kindle · Goodreads · Pocket · Todoist · Trello · Joplin · Evernote · TickTick · Google Tasks · Uber · Steam · Discord · Slack · Teams · Bluesky · Pinterest · Twitch · Substack · Mastodon**
 
 Missing yours? [Open an issue](https://github.com/Wa6m/unexport/issues) or, better, [add it yourself in an evening](docs/ADD_EXTRACTOR.md).
 
@@ -74,6 +75,7 @@ Open a PR. CI runs in under a minute. If it passes and the fixture is real, it g
 Thanks to everyone who added an app:
 
 <!-- CONTRIBUTORS:START -->
+- [@Alitan999](https://github.com/Alitan999) — Google Maps Timeline extractor
 <!-- CONTRIBUTORS:END -->
 
 ## License
